@@ -1,8 +1,11 @@
 """AIForge MCP server entry point."""
 
 import sys
+from pathlib import Path
 
 from loguru import logger
+
+_PROJECT_DIR = Path(__file__).resolve().parent.parent
 from mcp.server.fastmcp import FastMCP
 
 from aiforge.app import __app_name__, __version__
@@ -18,7 +21,7 @@ def setup_logging() -> None:
         format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <level>{message}</level>",
     )
     logger.add(
-        "aiforge_debug.log",
+        _PROJECT_DIR / "aiforge_debug.log",
         level="DEBUG",
         format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
         rotation="10 MB",

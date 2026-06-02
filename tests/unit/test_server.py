@@ -54,6 +54,14 @@ def test_js_escape_string():
     assert js_escape_string('C:\\work\\"draft"\n') == 'C:\\\\work\\\\\\"draft\\"\\n'
 
 
+def test_extendscript_json_stringify_polyfill():
+    """ExtendScript tools can serialize results without a native JSON object."""
+    from aiforge.illustrator_adapter.utils import EXTENDSCRIPT_JSON_STRINGIFY
+
+    assert "function _aiforgeStringify" in EXTENDSCRIPT_JSON_STRINGIFY
+    assert "JSON.stringify" not in EXTENDSCRIPT_JSON_STRINGIFY
+
+
 def test_illustrator_app_dispatch(monkeypatch):
     """Adapter dispatches Illustrator.Application and executes scripts."""
     from aiforge.illustrator_adapter.application import IllustratorApp

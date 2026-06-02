@@ -10,7 +10,7 @@ from loguru import logger
 
 from aiforge.decorators import debug_tool, log_tool_call
 from aiforge.illustrator_adapter import IllustratorApp
-from aiforge.illustrator_adapter.utils import js_escape_string
+from aiforge.illustrator_adapter.utils import EXTENDSCRIPT_JSON_STRINGIFY, js_escape_string
 from aiforge.registry import register_tool
 
 
@@ -35,7 +35,7 @@ def register(mcp) -> list[str]:
         temp_stem = os.path.join(tempfile.gettempdir(), "aiforge_capture")
         temp_path = f"{temp_stem}.png"
         escaped_stem = js_escape_string(temp_stem)
-        script = f"""
+        script = EXTENDSCRIPT_JSON_STRINGIFY + f"""
         (function() {{
             var doc = app.activeDocument;
             var index = doc.artboards.getActiveArtboardIndex();
@@ -50,7 +50,7 @@ def register(mcp) -> list[str]:
             options.verticalScale = scale;
             options.transparency = true;
             doc.exportFile(new File("{escaped_stem}"), ExportType.PNG24, options);
-            return JSON.stringify({{
+            return _aiforgeStringify({{
                 width: Math.round(width * scale / 100),
                 height: Math.round(height * scale / 100),
                 artboard_index: index

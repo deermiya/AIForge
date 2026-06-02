@@ -7,6 +7,7 @@ from loguru import logger
 
 from aiforge.decorators import debug_tool, log_tool_call
 from aiforge.illustrator_adapter import IllustratorApp
+from aiforge.illustrator_adapter.utils import EXTENDSCRIPT_JSON_STRINGIFY
 from aiforge.registry import register_tool
 
 
@@ -57,7 +58,12 @@ def register(mcp) -> list[str]:
                 }}"""
             )
 
-        wrapper = "(function(){var _results=[];" + "".join(parts) + "return JSON.stringify(_results);})();"
+        wrapper = (
+            EXTENDSCRIPT_JSON_STRINGIFY
+            + "(function(){var _results=[];"
+            + "".join(parts)
+            + "return _aiforgeStringify(_results);})();"
+        )
         try:
             raw = IllustratorApp().execute_javascript(wrapper)
             results = json.loads(raw) if isinstance(raw, str) else raw

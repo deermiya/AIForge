@@ -1,33 +1,52 @@
 # AIForge
 
-AIForge is a Model Context Protocol (MCP) server for AI-driven Adobe Illustrator
-automation on Windows. It exposes a small set of flexible tools and lets the AI
-generate ExtendScript for vector editing tasks.
+AIForge is a Model Context Protocol (MCP) server that lets AI clients automate Adobe Illustrator on Windows. Instead of wrapping every drawing action as a separate tool, AIForge lets the AI generate ExtendScript and sends it to Illustrator through Windows COM.
 
-## Features
+## Why AIForge?
 
-| Tool | Purpose |
+An AI client cannot control Adobe Illustrator directly. AIForge provides the missing bridge: it receives MCP tool calls, sends generated ExtendScript to Illustrator through Windows COM, and returns execution results to the client.
+
+With AIForge connected, an AI client can create documents, draw and edit vector artwork, manage layers and artboards, add text, inspect document structure, save `.ai` source files, and export rendered images such as PNG previews.
+
+## Tools
+
+| Tool | Description |
 | --- | --- |
-| `execute_script` | Run arbitrary Illustrator ExtendScript |
-| `execute_batch` | Run multiple snippets in one COM call |
-| `get_session_info` | Inspect the Illustrator version and active document |
-| `get_document_structure` | Inspect layers and artboards |
-| `capture_preview` | Export the active artboard as a base64 PNG |
+| `execute_script` | Run arbitrary ExtendScript in Illustrator |
+| `execute_batch` | Run multiple snippets in one COM call; each result is reported individually |
+| `get_session_info` | Get Illustrator version, connection status, and active document overview |
+| `get_document_structure` | List all layers (visibility, lock state, item count) and artboards (bounds, size) |
+| `capture_preview` | Export the active artboard as a base64 PNG for visual inspection |
+
+### `capture_preview` parameters
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `max_width` | `1920` | Maximum PNG width in pixels; larger artboards are scaled proportionally |
 
 ## Requirements
 
 - Windows
-- Python 3.10 to 3.14
+- Python 3.10 – 3.14
 - Adobe Illustrator installed
+- `pywin32` (installed automatically)
 
 ## Install
 
 ```powershell
-cd D:\AI\MCP\AIForge
 pip install -e .
 ```
 
+Or with `uv`:
+
+```powershell
+uv venv
+uv pip install -e .
+```
+
 ## MCP Client Configuration
+
+Add the following to your MCP client config (e.g. Claude Desktop):
 
 ```json
 {
@@ -39,37 +58,37 @@ pip install -e .
 }
 ```
 
+A full example is provided in [`claude_desktop_config.example.json`](claude_desktop_config.example.json).
+
 ## Architecture
 
-```text
+```
 AI client
-  -> MCP stdio server
-  -> five core tools
-  -> Illustrator COM adapter
-  -> Illustrator.Application + ExtendScript
-  -> Adobe Illustrator
+  └─> MCP stdio server (aiforge)
+        └─> five core tools
+              └─> Illustrator COM adapter (pywin32)
+                    └─> Illustrator.Application + ExtendScript
+                          └─> Adobe Illustrator
 ```
 
 ## Example
 
 Ask the AI client:
 
-```text
-Create an Illustrator document with a 1080x1080 artboard, draw a blue circle,
-add the title "AIForge", then capture a preview.
+```
+Create an Illustrator document with a 1080×1080 artboard,
+draw a blue circle, add the title "AIForge", then capture a preview.
 ```
 
-The client can call `execute_script` with generated ExtendScript and use
-`capture_preview` to inspect the rendered result.
+The AI calls `execute_script` with generated ExtendScript, then calls `capture_preview` to inspect the rendered result visually.
 
 ## Development
 
 ```powershell
-pip install -e .
-pip install pytest ruff
-pytest
-ruff check .
+uv venv
+uv pip install -e . pytest ruff
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ruff check .
 ```
 
-The unit tests do not require Illustrator. A live integration suite can be
-added separately for Illustrator-specific COM behavior.
+ 

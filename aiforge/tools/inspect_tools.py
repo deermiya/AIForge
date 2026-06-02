@@ -7,6 +7,7 @@ from loguru import logger
 
 from aiforge.decorators import debug_tool, log_tool_call
 from aiforge.illustrator_adapter import IllustratorApp
+from aiforge.illustrator_adapter.utils import EXTENDSCRIPT_JSON_STRINGIFY
 from aiforge.registry import register_tool
 
 
@@ -27,10 +28,11 @@ def register(mcp) -> list[str]:
         illustrator = IllustratorApp()
         try:
             context = _run_json(
-                """
+                EXTENDSCRIPT_JSON_STRINGIFY
+                + """
                 (function() {
                     var result = {has_document:false, document:null};
-                    if (app.documents.length === 0) return JSON.stringify(result);
+                    if (app.documents.length === 0) return _aiforgeStringify(result);
                     var doc = app.activeDocument;
                     result.has_document = true;
                     result.document = {
@@ -42,7 +44,7 @@ def register(mcp) -> list[str]:
                         page_item_count: doc.pageItems.length,
                         active_artboard_index: doc.artboards.getActiveArtboardIndex()
                     };
-                    return JSON.stringify(result);
+                    return _aiforgeStringify(result);
                 })();
                 """
             )
@@ -65,7 +67,8 @@ def register(mcp) -> list[str]:
 
         try:
             structure = _run_json(
-                """
+                EXTENDSCRIPT_JSON_STRINGIFY
+                + """
                 (function() {
                     var doc = app.activeDocument;
                     var layers = [];
@@ -93,7 +96,7 @@ def register(mcp) -> list[str]:
                             height: Math.abs(rect[1] - rect[3])
                         });
                     }
-                    return JSON.stringify({layers:layers, artboards:artboards});
+                    return _aiforgeStringify({layers:layers, artboards:artboards});
                 })();
                 """
             )

@@ -7,3 +7,4 @@ __pycache__/
 dist/
 build/
 aiforge_debug.log
+aiforge_mcp_test.*

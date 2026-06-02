@@ -2,27 +2,55 @@
 
 基于 MCP 协议的 Adobe Illustrator AI 自动化工具。
 
-AIForge 不为每个绘图动作单独封装工具，而是让 AI 生成 ExtendScript，
-通过 Windows COM 发送给 Illustrator 执行。
+AIForge 不为每个绘图动作单独封装工具，而是让 AI 生成 ExtendScript，通过 Windows COM 发送给 Illustrator 执行。
+
+## 为什么需要 AIForge？
+
+AI 客户端本身不能直接控制 Adobe Illustrator。AIForge 补上了这条链路：它接收 MCP 工具调用，通过 Windows COM 将 AI 生成的 ExtendScript 发送给 Illustrator 执行，再将运行结果返回给 AI 客户端。
+
+连接 AIForge 后，AI 客户端可以创建文档、绘制和编辑矢量图形、管理图层与画板、添加文字、检查文档结构、保存 `.ai` 源文件，以及导出 PNG 等预览图片。
 
 ## 核心工具
 
 | 工具 | 用途 |
 | --- | --- |
 | `execute_script` | 在 Illustrator 中执行任意 ExtendScript |
-| `execute_batch` | 单次 COM 调用执行多段脚本 |
-| `get_session_info` | 获取 Illustrator 版本和当前文档概况 |
-| `get_document_structure` | 获取当前文档的图层和画板 |
+| `execute_batch` | 单次 COM 调用执行多段脚本，每段结果单独返回 |
+| `get_session_info` | 获取 Illustrator 版本、连接状态和当前文档概况 |
+| `get_document_structure` | 列出所有图层（可见性、锁定状态、元素数量）和画板（坐标、尺寸） |
 | `capture_preview` | 将当前画板导出为 base64 PNG，供 AI 视觉检查 |
+
+### `capture_preview` 参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `max_width` | `1920` | PNG 最大宽度（像素），超出时按比例缩放 |
+
+如果没有 AIForge MCP server，AI 仍然可以生成 SVG 或 ExtendScript 代码，但无法直接操作 Illustrator。
+
+## 环境要求
+
+- Windows
+- Python 3.10 – 3.14
+- 已安装 Adobe Illustrator
+- `pywin32`（自动安装）
 
 ## 安装
 
 ```powershell
-cd D:\AI\MCP\AIForge
 pip install -e .
 ```
 
+或使用 `uv`：
+
+```powershell
+uv venv
+uv pip install -e .
+```
+
 ## MCP 客户端配置
+
+将以下内容添加到你的 MCP 客户端配置文件（如 Claude Desktop）：
 
 ```json
 {
@@ -34,6 +62,30 @@ pip install -e .
 }
 ```
 
+完整示例见 [`claude_desktop_config.example.json`](claude_desktop_config.example.json)。
+
+## 架构
+
+```
+AI 客户端
+  └─> MCP stdio 服务器 (aiforge)
+        └─> 五个核心工具
+              └─> Illustrator COM 适配器 (pywin32)
+                    └─> Illustrator.Application + ExtendScript
+                          └─> Adobe Illustrator
+```
+
+## 示例
+
+对 AI 客户端说：
+
+```
+在 Illustrator 里创建一个 1080×1080 的画板，
+画一个蓝色圆形，添加标题 "AIForge"，然后截图给我看。
+```
+
+AI 会调用 `execute_script` 执行生成的 ExtendScript，再调用 `capture_preview` 查看渲染结果。
+
 ## 本地开发
 
 ```powershell
@@ -42,6 +94,4 @@ uv pip install -e . pytest ruff
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check .
 ```
-
-当前单元测试不依赖 Illustrator。涉及真实 COM 调用、画板导出和复杂矢量操作的
-集成测试，需要在已安装 Illustrator 的 Windows 环境中单独运行。
+ 
