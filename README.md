@@ -1,52 +1,56 @@
 # AIForge
 
-AIForge is a Model Context Protocol (MCP) server that lets AI clients automate Adobe Illustrator on Windows. Instead of wrapping every drawing action as a separate tool, AIForge lets the AI generate ExtendScript and sends it to Illustrator through Windows COM.
+基于 MCP 协议的 Adobe Illustrator AI 自动化工具。
 
-## Why AIForge?
+AIForge 不为每个绘图动作单独封装工具，而是让 AI 生成 ExtendScript，通过 Windows COM 发送给 Illustrator 执行。
 
-An AI client cannot control Adobe Illustrator directly. AIForge provides the missing bridge: it receives MCP tool calls, sends generated ExtendScript to Illustrator through Windows COM, and returns execution results to the client.
+## 为什么需要 AIForge？
 
-With AIForge connected, an AI client can create documents, draw and edit vector artwork, manage layers and artboards, add text, inspect document structure, save `.ai` source files, and export rendered images such as PNG previews.
+AI 客户端本身不能直接控制 Adobe Illustrator。AIForge 补上了这条链路：它接收 MCP 工具调用，通过 Windows COM 将 AI 生成的 ExtendScript 发送给 Illustrator 执行，再将运行结果返回给 AI 客户端。
 
-## Tools
+连接 AIForge 后，AI 客户端可以创建文档、绘制和编辑矢量图形、管理图层与画板、添加文字、检查文档结构、保存 `.ai` 源文件，以及导出 PNG 等预览图片。
 
-| Tool | Description |
+## 核心工具
+
+| 工具 | 用途 |
 | --- | --- |
-| `execute_script` | Run arbitrary ExtendScript in Illustrator |
-| `execute_batch` | Run multiple snippets in one COM call; each result is reported individually |
-| `get_session_info` | Get Illustrator version, connection status, and active document overview |
-| `get_document_structure` | List all layers (visibility, lock state, item count) and artboards (bounds, size) |
-| `capture_preview` | Export the active artboard as a base64 PNG for visual inspection |
+| `execute_script` | 在 Illustrator 中执行任意 ExtendScript |
+| `execute_batch` | 单次 COM 调用执行多段脚本，每段结果单独返回 |
+| `get_session_info` | 获取 Illustrator 版本、连接状态和当前文档概况 |
+| `get_document_structure` | 列出所有图层（可见性、锁定状态、元素数量）和画板（坐标、尺寸） |
+| `capture_preview` | 将当前画板导出为 base64 PNG，供 AI 视觉检查 |
 
-### `capture_preview` parameters
+### `capture_preview` 参数
 
-| Parameter | Default | Description |
+| 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| `max_width` | `1920` | Maximum PNG width in pixels; larger artboards are scaled proportionally |
+| `max_width` | `1920` | PNG 最大宽度（像素），超出时按比例缩放 |
 
-## Requirements
+如果没有 AIForge MCP server，AI 仍然可以生成 SVG 或 ExtendScript 代码，但无法直接操作 Illustrator。
+
+## 环境要求
 
 - Windows
 - Python 3.10 – 3.14
-- Adobe Illustrator installed
-- `pywin32` (installed automatically)
+- 已安装 Adobe Illustrator
+- `pywin32`（自动安装）
 
-## Install
+## 安装
 
 ```powershell
 pip install -e .
 ```
 
-Or with `uv`:
+或使用 `uv`：
 
 ```powershell
 uv venv
 uv pip install -e .
 ```
 
-## MCP Client Configuration
+## MCP 客户端配置
 
-Add the following to your MCP client config (e.g. Claude Desktop):
+将以下内容添加到你的 MCP 客户端配置文件（如 Claude Desktop）：
 
 ```json
 {
@@ -58,31 +62,31 @@ Add the following to your MCP client config (e.g. Claude Desktop):
 }
 ```
 
-A full example is provided in [`claude_desktop_config.example.json`](claude_desktop_config.example.json).
+完整示例见 [`claude_desktop_config.example.json`](claude_desktop_config.example.json)。
 
-## Architecture
+## 架构
 
 ```
-AI client
-  └─> MCP stdio server (aiforge)
-        └─> five core tools
-              └─> Illustrator COM adapter (pywin32)
+AI 客户端
+  └─> MCP stdio 服务器 (aiforge)
+        └─> 五个核心工具
+              └─> Illustrator COM 适配器 (pywin32)
                     └─> Illustrator.Application + ExtendScript
                           └─> Adobe Illustrator
 ```
 
-## Example
+## 示例
 
-Ask the AI client:
+对 AI 客户端说：
 
 ```
-Create an Illustrator document with a 1080×1080 artboard,
-draw a blue circle, add the title "AIForge", then capture a preview.
+在 Illustrator 里创建一个 1080×1080 的画板，
+画一个蓝色圆形，添加标题 "AIForge"，然后截图给我看。
 ```
 
-The AI calls `execute_script` with generated ExtendScript, then calls `capture_preview` to inspect the rendered result visually.
+AI 会调用 `execute_script` 执行生成的 ExtendScript，再调用 `capture_preview` 查看渲染结果。
 
-## Development
+## 本地开发
 
 ```powershell
 uv venv
@@ -90,5 +94,4 @@ uv pip install -e . pytest ruff
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check .
 ```
-
  
