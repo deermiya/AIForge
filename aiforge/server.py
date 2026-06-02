@@ -1,0 +1,41 @@
+"""AIForge MCP server entry point."""
+
+import sys
+
+from loguru import logger
+from mcp.server.fastmcp import FastMCP
+
+from aiforge.app import __app_name__, __version__
+from aiforge.registry import discover_and_register_tools
+
+
+def setup_logging() -> None:
+    """Configure stderr and rotating file logs."""
+    logger.remove()
+    logger.add(
+        sys.stderr,
+        level="INFO",
+        format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <level>{message}</level>",
+    )
+    logger.add(
+        "aiforge_debug.log",
+        level="DEBUG",
+        format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
+        rotation="10 MB",
+        retention="7 days",
+    )
+
+
+def run() -> None:
+    """Run the stdio MCP server."""
+    setup_logging()
+    logger.info(f"Starting {__app_name__} v{__version__}")
+    mcp = FastMCP(__app_name__)
+    tool_names = discover_and_register_tools(mcp)
+    logger.info(f"Registered {len(tool_names)} tools: {', '.join(sorted(tool_names))}")
+    logger.info("AIForge MCP Server is ready")
+    mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    run()

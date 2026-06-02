@@ -1,0 +1,35 @@
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+name = "aiforge"
+version = "0.1.0"
+description = "AI-powered Adobe Illustrator automation via Model Context Protocol (MCP)"
+authors = ["deermiya"]
+license = "MIT"
+readme = "README.md"
+keywords = ["illustrator", "mcp", "automation", "ai", "adobe", "com"]
+packages = [{include = "aiforge"}]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<3.15"
+mcp = "^1.6.0"
+loguru = "^0.7.3"
+pywin32 = ">=306"
+tenacity = "^9.0.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+ruff = "^0.8.0"
+
+[tool.poetry.scripts]
+aiforge = "aiforge.server:run"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]

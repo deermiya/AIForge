@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "aiforge": {
+      "command": "aiforge"
+    }
+  }
+}
