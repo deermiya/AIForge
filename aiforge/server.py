@@ -9,7 +9,7 @@ _PROJECT_DIR = Path(__file__).resolve().parent.parent
 from mcp.server.fastmcp import FastMCP
 
 from aiforge.app import __app_name__, __version__
-from aiforge.registry import discover_and_register_tools
+from aiforge.registry import discover_and_register_tools, discover_and_register_prompts
 
 
 def setup_logging() -> None:
@@ -36,6 +36,8 @@ def run() -> None:
     mcp = FastMCP(__app_name__)
     tool_names = discover_and_register_tools(mcp)
     logger.info(f"Registered {len(tool_names)} tools: {', '.join(sorted(tool_names))}")
+    prompt_names = discover_and_register_prompts(mcp)
+    logger.info(f"Registered {len(prompt_names)} prompts: {', '.join(sorted(prompt_names))}")
     logger.info("AIForge MCP Server is ready")
     mcp.run(transport="stdio")
 

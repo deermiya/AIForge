@@ -26,6 +26,19 @@ AI 客户端本身不能直接控制 Adobe Illustrator。AIForge 补上了这条
 | --- | --- | --- |
 | `max_width` | `1920` | PNG 最大宽度（像素），超出时按比例缩放 |
 
+## 提示词模板 (Prompts)
+
+AIForge 还提供了内置的 Prompt 模板，帮助大模型更智能地分析图像并自动化还原 Illustrator 画布。
+
+| 提示词 | 用途 |
+|------|---------|
+| `ai-image-analyzer` | 指引 AI 客户端（利用其自身的 Vision 视觉能力）分析矢量图形或海报参考图，并生成一套可被 AIForge 执行的 Illustrator 矢量重建规格书（JSON）。 |
+
+### 如何使用 Prompts
+Prompts 会在服务启动时自动注册。在支持 MCP Prompt 协议的客户端（如 Claude Desktop 或 Cursor Agent 模式）中：
+1. **Claude Desktop**：点击输入框左侧的 Prompts 列表，选择 `ai-image-analyzer` 将规则载入上下文。
+2. **Cursor / Agent 助手**：直接使用自然语言命令（例如：*“使用 ai-image-analyzer 分析这张图并在 Illustrator 中重建”*），Agent 会自动读取该模板。
+
 如果没有 AIForge MCP server，AI 仍然可以生成 SVG 或 ExtendScript 代码，但无法直接操作 Illustrator。
 
 ## 环境要求
@@ -69,7 +82,7 @@ uv pip install -e .
 ```
 AI 客户端
   └─> MCP stdio 服务器 (aiforge)
-        └─> 五个核心工具
+        └─> 五个核心工具 & 提示词模板
               └─> Illustrator COM 适配器 (pywin32)
                     └─> Illustrator.Application + ExtendScript
                           └─> Adobe Illustrator
@@ -94,4 +107,14 @@ uv pip install -e . pytest ruff
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check .
 ```
+
+## 版本历史
+
+### v0.2.0
+
+新增 MCP Prompts（提示词模板）机制。引入 `ai-image-analyzer` 提示词模板，供 AI 客户端自动进行设计图像分析与 Illustrator 矢量重建。支持在 `aiforge/prompts/` 目录下动态扫描与自动注册自定义 Prompt。
+
+### v0.1.0
+
+首次发布。暴露 5 个核心工具（`execute_script`、`execute_batch`、`get_session_info`、`get_document_structure`、`capture_preview`），通过 Windows COM/ExtendScript 极简控制 Illustrator。
  

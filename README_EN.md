@@ -24,6 +24,19 @@ With AIForge connected, an AI client can create documents, draw and edit vector 
 | --- | --- | --- |
 | `max_width` | `1920` | Maximum PNG width in pixels; larger artboards are scaled proportionally |
 
+## Prompts
+
+AIForge provides built-in Prompt templates that guide AI agents to analyze images and reconstruct layouts in Illustrator automatically.
+
+| Prompt | Description |
+|------|---------|
+| `ai-image-analyzer` | Guides the AI client (using its own Vision capabilities) to analyze a vector graphic or design poster and output a structured Illustrator reconstruction specification (JSON) that can be directly executed via AIForge. |
+
+### Using Prompts
+Prompts are registered automatically on startup. In compatible clients (such as Claude Desktop or Cursor in Agent mode):
+1. **Claude Desktop**: Select the `ai-image-analyzer` prompt from the Prompts list in the client interface to load the template into the context.
+2. **Cursor / coding agents**: Command the agent naturally (e.g. *"Use the ai-image-analyzer prompt to reconstruct this screenshot"*). The agent will dynamically fetch and apply the prompt.
+
 ## Requirements
 
 - Windows
@@ -65,7 +78,7 @@ A full example is provided in [`claude_desktop_config.example.json`](claude_desk
 ```
 AI client
   └─> MCP stdio server (aiforge)
-        └─> five core tools
+        └─> five core tools & prompt templates
               └─> Illustrator COM adapter (pywin32)
                     └─> Illustrator.Application + ExtendScript
                           └─> Adobe Illustrator
@@ -90,5 +103,16 @@ uv pip install -e . pytest ruff
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check .
 ```
+
+## Version History
+
+### v0.2.0
+
+Added MCP Prompts support. Introduced `ai-image-analyzer` prompt template for automatic design analysis and Illustrator vector reconstruction. Added dynamic auto-registration for custom prompts under `aiforge/prompts/`.
+
+### v0.1.0
+
+Initial release. Exposes 5 core tools (`execute_script`, `execute_batch`, `get_session_info`, `get_document_structure`, `capture_preview`) to control Adobe Illustrator via Windows COM/ExtendScript.
+
 
  
