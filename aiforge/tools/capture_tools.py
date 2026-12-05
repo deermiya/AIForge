@@ -1,16 +1,17 @@
 """PNG preview export for AI visual feedback."""
 
+from __future__ import annotations
+
 import base64
-import json
 import os
 import tempfile
+import uuid
 from typing import Any
 
 from loguru import logger
 
+from aiforge.bridges import TimeoutTier, get_bridge, js_escape_string
 from aiforge.decorators import debug_tool, log_tool_call
-from aiforge.illustrator_adapter import IllustratorApp
-from aiforge.illustrator_adapter.utils import EXTENDSCRIPT_JSON_STRINGIFY, js_escape_string
 from aiforge.registry import register_tool
 
 
@@ -29,13 +30,14 @@ def register(mcp) -> list[str]:
         """
         if max_width <= 0:
             return {"success": False, "error": "max_width must be greater than zero"}
-        if not IllustratorApp().has_active_document():
+        bridge = get_bridge()
+        if not bridge.has_active_document():
             return {"success": False, "error": "No active document"}
 
-        temp_stem = os.path.join(tempfile.gettempdir(), "aiforge_capture")
+        temp_stem = os.path.join(tempfile.gettempdir(), f"aiforge_capture_{uuid.uuid4().hex[:8]}")
         temp_path = f"{temp_stem}.png"
         escaped_stem = js_escape_string(temp_stem)
-        script = EXTENDSCRIPT_JSON_STRINGIFY + f"""
+        script = f"""
         (function() {{
             var doc = app.activeDocument;
             var index = doc.artboards.getActiveArtboardIndex();
@@ -59,8 +61,12 @@ def register(mcp) -> list[str]:
         """
 
         try:
-            raw = IllustratorApp().execute_javascript(script)
-            dimensions = json.loads(raw) if isinstance(raw, str) else raw
+            dimensions = bridge.run_jsx_json(
+                script,
+                tier=TimeoutTier.HEAVY,
+                auto_focus=False,
+                allow_overwrite=True,  # unique temp file
+            )
             with open(temp_path, "rb") as image_file:
                 encoded = base64.b64encode(image_file.read()).decode("utf-8")
             return {

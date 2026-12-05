@@ -1,10 +1,38 @@
+# Python & Packaging
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
-.pytest_cache/
-.ruff_cache/
-.venv/
+*.egg
+*.whl
 dist/
 build/
-aiforge_debug.log
+
+# Environments & Caches
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# AIForge Logs, Temp & Generated Outputs
+*.log
+aiforge_*.log*
+aiforge_*.jsx
 aiforge_mcp_test.*
+output/
+
+# Environment Secrets
+.env
+.env.*
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp

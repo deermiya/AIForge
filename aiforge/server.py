@@ -4,12 +4,12 @@ import sys
 from pathlib import Path
 
 from loguru import logger
-
-_PROJECT_DIR = Path(__file__).resolve().parent.parent
 from mcp.server.fastmcp import FastMCP
 
 from aiforge.app import __app_name__, __version__
-from aiforge.registry import discover_and_register_tools, discover_and_register_prompts
+from aiforge.registry import discover_and_register_prompts, discover_and_register_tools
+
+_PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 def setup_logging() -> None:
@@ -23,7 +23,7 @@ def setup_logging() -> None:
     logger.add(
         _PROJECT_DIR / "aiforge_debug.log",
         level="DEBUG",
-        format="{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}",
+        format="{time:YYYY-MM-DD HH:mm:ss} | <level>{level: <8}</level> | {name}:{function}:{line} - {message}",
         rotation="10 MB",
         retention="7 days",
     )

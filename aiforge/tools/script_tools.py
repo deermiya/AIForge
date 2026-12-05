@@ -1,13 +1,14 @@
 """Core ExtendScript execution tools."""
 
+from __future__ import annotations
+
 import json
 from typing import Any
 
 from loguru import logger
 
+from aiforge.bridges import EXTENDSCRIPT_JSON_STRINGIFY, TimeoutTier, get_bridge
 from aiforge.decorators import debug_tool, log_tool_call
-from aiforge.illustrator_adapter import IllustratorApp
-from aiforge.illustrator_adapter.utils import EXTENDSCRIPT_JSON_STRINGIFY
 from aiforge.registry import register_tool
 
 
@@ -17,15 +18,34 @@ def register(mcp) -> list[str]:
 
     @debug_tool
     @log_tool_call
-    def execute_script(script: str) -> dict[str, Any]:
+    def execute_script(
+        script: str,
+        timeout_tier: str = "normal",
+        auto_focus: bool = True,
+        allow_overwrite: bool = False,
+        allow_discard_unsaved: bool = False,
+    ) -> dict[str, Any]:
         """Execute ExtendScript/JavaScript code in Adobe Illustrator.
 
-        Use this primary automation tool for documents, artboards, layers,
-        vector paths, text frames, placed images, exports, and other
-        Illustrator operations supported by ExtendScript.
+        Use this fallback tool for complex effects, custom filters, or long-tail
+        operations not covered by `render_spec`.
+
+        Args:
+            script: ES3 ExtendScript source code to run in Illustrator.
+            timeout_tier: 'normal' (30s) or 'heavy' (120s+).
+            auto_focus: Briefly focus Illustrator when text/menu calls are detected.
+            allow_overwrite: Must be True to overwrite an existing file on saveAs/exportFile.
+            allow_discard_unsaved: Must be True to allow close(SaveOptions.DONOTSAVECHANGES).
         """
         try:
-            result = IllustratorApp().execute_javascript(script)
+            tier = TimeoutTier(timeout_tier)
+            result = get_bridge().run_jsx(
+                script,
+                tier=tier,
+                auto_focus=auto_focus,
+                allow_overwrite=allow_overwrite,
+                allow_discard_unsaved=allow_discard_unsaved,
+            )
             return {
                 "success": True,
                 "message": "Script executed successfully",
@@ -37,8 +57,14 @@ def register(mcp) -> list[str]:
 
     @debug_tool
     @log_tool_call
-    def execute_batch(scripts: list[str]) -> dict[str, Any]:
-        """Execute multiple ExtendScript snippets in one Illustrator COM call.
+    def execute_batch(
+        scripts: list[str],
+        timeout_tier: str = "heavy",
+        auto_focus: bool = True,
+        allow_overwrite: bool = False,
+        allow_discard_unsaved: bool = False,
+    ) -> dict[str, Any]:
+        """Execute multiple ExtendScript snippets in one Illustrator round-trip.
 
         Every snippet runs even if an earlier snippet fails. Each individual
         result or error is returned in the results array.
@@ -47,11 +73,11 @@ def register(mcp) -> list[str]:
             return {"success": False, "error": "scripts list is empty"}
 
         parts = []
-        for index, script in enumerate(scripts):
+        for index, snippet in enumerate(scripts):
             parts.append(
                 f"""
                 try {{
-                    var _r{index} = (function() {{ {script} }})();
+                    var _r{index} = (function() {{ {snippet} }})();
                     _results.push({{index:{index}, success:true, result:String(_r{index})}});
                 }} catch (_e{index}) {{
                     _results.push({{index:{index}, success:false, error:_e{index}.toString()}});
@@ -65,9 +91,16 @@ def register(mcp) -> list[str]:
             + "return _aiforgeStringify(_results);})();"
         )
         try:
-            raw = IllustratorApp().execute_javascript(wrapper)
+            tier = TimeoutTier(timeout_tier)
+            raw = get_bridge().run_jsx(
+                wrapper,
+                tier=tier,
+                auto_focus=auto_focus,
+                allow_overwrite=allow_overwrite,
+                allow_discard_unsaved=allow_discard_unsaved,
+            )
             results = json.loads(raw) if isinstance(raw, str) else raw
-            successful = sum(1 for result in results if result.get("success"))
+            successful = sum(1 for item in results if item.get("success"))
             return {
                 "success": successful == len(results),
                 "message": f"Executed {len(scripts)} scripts ({successful} succeeded)",
