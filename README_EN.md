@@ -6,6 +6,22 @@ An MCP (Model Context Protocol) server that lets AI clients automate Adobe Illus
 
 AIForge bridges AI agents and Adobe Illustrator with declarative `DesignSpec` structured vector rendering, editable SVG import, structural + visual closed-loop verification, raw ES3 ExtendScript execution, and **Multi-Cursor Swarm Replay** with transparent overlay and optional MP4 screen recording.
 
+## Showcase
+
+### Live 6-Cursor Swarm Replay in Adobe Illustrator (`replay_spec`)
+
+![Multi-Cursor Swarm Replay in Adobe Illustrator](docs/assets/multi_cursor_replay_demo.gif)
+
+### AI-Generated Scientific Vector Figures (`render_spec` → Illustrator Export)
+
+**1. 5-Panel *Nature*-Style Optical–FPGA Co-Processor Figure (933 native vector objects: 3D isometric optical bench, gradient lenses, sub-photon grid, WDM comb & error-bar plot)**
+
+![5-Panel Optical-FPGA Scientific Figure](docs/assets/nature_photonics_showcase.png)
+
+**2. Heterogeneous FPGA Neural Signal Processing Architecture (layered modules, dataflow buses & latency benchmark)**
+
+![Heterogeneous FPGA Architecture Figure](docs/assets/fpga_architecture_showcase.png)
+
 ## Why AIForge?
 
 AI clients cannot control Adobe Illustrator directly. With AIForge connected, an agent can:

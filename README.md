@@ -6,6 +6,22 @@
 
 AIForge 通过声明式 `DesignSpec` 结构化矢量渲染、原生可编辑 SVG 导入、结构与视觉闭环校验、底层 ExtendScript 直出，以及带透明点击穿透层和 MP4 录屏的**多光标集群回放（Multi-Cursor Swarm Replay）**，打通 AI 客户端与 Adobe Illustrator 的完整链路。
 
+## 效果展示
+
+### 6 路集群鼠标在 Illustrator 中实时分波绘制（`replay_spec`）
+
+![Multi-Cursor Swarm Replay in Adobe Illustrator](docs/assets/multi_cursor_replay_demo.gif)
+
+### AI 生成的科研全矢量配图（`render_spec` → Illustrator 导出）
+
+**1. *Nature* 风格五子图光电协同处理器配图（933 个全矢量对象：3D 光学平台、双凸透镜渐变、亚光子点阵、WDM 光谱梳与误差棒曲线）**
+
+![5-Panel Optical-FPGA Scientific Figure](docs/assets/nature_photonics_showcase.png)
+
+**2. 异构 FPGA 神经信号处理系统架构图（分层模块、数据流总线与延迟对比柱状图）**
+
+![Heterogeneous FPGA Architecture Figure](docs/assets/fpga_architecture_showcase.png)
+
 ## 为什么需要 AIForge？
 
 AI 客户端本身无法直接控制 Adobe Illustrator。连接 AIForge 后，AI 可以：
